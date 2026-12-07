@@ -191,6 +191,7 @@ async function handleSetPyTorchBackend(event, backend) {
 }
 
 let mainWindow = null
+// FORK (catara & gemini): CLI argument parsing and macOS open-file queue
 let pendingOpenFiles = []
 
 function extractAudioFilesFromArgv(argv) {

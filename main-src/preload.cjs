@@ -108,6 +108,7 @@ ipcRenderer.on('donateUpdate', (event, message) => {
   }
 })
 
+// FORK (catara & gemini): Expose IPC bridge for CLI-passed local audio files
 contextBridge.exposeInMainWorld('getPendingOpenFiles', () =>
   ipcRenderer.invoke('getPendingOpenFiles')
 )

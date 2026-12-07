@@ -1,3 +1,4 @@
+// FORK (catara & gemini): Updated macOS FFmpeg provisioning (Homebrew) and native ditto extraction
 import process from 'process'
 import fs from 'fs'
 import fsPromises from 'fs/promises'

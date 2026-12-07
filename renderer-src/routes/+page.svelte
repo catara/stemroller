@@ -63,6 +63,7 @@
   }
   onMount(async () => {
     if (typeof window !== 'undefined') {
+      // FORK (catara & gemini): Auto-load and queue .ogg/local audio files passed via CLI
       window.setOpenLocalFileHandler((filePath) => {
         if (filePath) {
           handleFileSelected(filePath)
