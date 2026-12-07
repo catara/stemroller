@@ -58,3 +58,5 @@ chmod +x build-mac.sh
 | `v3.1.1-fork.3` | 2026-12-07 | catara & gemini | Replaced dead `evermeet.cx` FFmpeg download in `download-third-party-apps.js` with Homebrew `ffmpeg`/`ffprobe` provisioning into `mac-extra-files/ThirdPartyApps/ffmpeg/bin/` and updated `build-mac.sh`. |
 | `v3.1.1-fork.4` | 2026-12-07 | catara & gemini | Updated `build-mac.sh` to verify extracted `demucs-cxfreeze`, `yt-dlp`, and `deno` executables before skipping `download-third-party-apps`. |
 | `v3.1.1-fork.5` | 2026-12-07 | catara & gemini | Switched macOS `.zip` extraction in `download-third-party-apps.js` to native `ditto -xk` (fixing `extract-zip` truncation on Node 26) and added inline author comments across all modified source files. |
+
+| `v3.1.1-fork.6` | 2026-12-07 | catara & gemini | Removed unused `electron-connect` devDependency (eliminating critical lodash advisory) and applied non-breaking security overrides (`ws`, `cookie`, `tar`) in `package.json`. |
