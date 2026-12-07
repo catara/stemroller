@@ -30,8 +30,8 @@ echo "=== [2/5] Installing Project Node Dependencies ==="
 npm i -D
 
 echo "=== [3/5] Checking Third-Party Audio Binaries ==="
-if [ -f "mac-extra-files/ThirdPartyApps/ffmpeg/bin/ffmpeg" ] && [ -f "mac-extra-files/ThirdPartyApps/yt-dlp/yt-dlp" ] && [ -f "mac-extra-files/ThirdPartyApps/deno/deno" ]; then
-    echo "Third-party binaries (Demucs, FFmpeg, yt-dlp, Deno) already present. Skipping download."
+if [ -f "mac-extra-files/ThirdPartyApps/demucs-cxfreeze/demucs-cxfreeze" ] && [ -f "mac-extra-files/ThirdPartyApps/ffmpeg/bin/ffmpeg" ] && [ -f "mac-extra-files/ThirdPartyApps/yt-dlp/yt-dlp" ] && [ -f "mac-extra-files/ThirdPartyApps/deno/deno" ]; then
+    echo "Third-party binaries (Demucs, FFmpeg, yt-dlp, Deno) already extracted and ready."
 else
     echo "Downloading and extracting missing third-party binaries..."
     npm run download-third-party-apps
