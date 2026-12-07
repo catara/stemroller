@@ -4,6 +4,7 @@ import fsPromises from 'fs/promises'
 import path from 'path'
 import { pipeline } from 'stream/promises'
 import fetch from 'node-fetch'
+import { execFileSync } from 'child_process'
 import extractZip from 'extract-zip'
 import sevenBin from '7zip-bin'
 import node7z from 'node-7z'
@@ -200,14 +201,10 @@ async function main() {
     }
   }
 
-  await moveDirChildrenUpAndDeleteDir(
-    path.join(
-      `${winOrMac}-extra-files`,
-      'ThirdPartyApps',
-      'demucs-cxfreeze',
-      `demucs-cxfreeze-${winOrMac}${cudaSuffix}`
-    )
-  )
+  const demucsSubDir = path.join(`${winOrMac}-extra-files`, `ThirdPartyApps`, `demucs-cxfreeze`, `demucs-cxfreeze-${winOrMac}${cudaSuffix}`)
+  if (await fileExists(demucsSubDir)) {
+    await moveDirChildrenUpAndDeleteDir(demucsSubDir)
+  }
 
   if (process.platform === 'win32') {
     await moveDirChildrenUpAndDeleteDir(
