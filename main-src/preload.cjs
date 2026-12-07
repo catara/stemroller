@@ -107,3 +107,16 @@ ipcRenderer.on('donateUpdate', (event, message) => {
     donateUpdateHandler(message)
   }
 })
+
+contextBridge.exposeInMainWorld('getPendingOpenFiles', () =>
+  ipcRenderer.invoke('getPendingOpenFiles')
+)
+let openLocalFileHandler = null
+contextBridge.exposeInMainWorld('setOpenLocalFileHandler', (handlerFunction) => {
+  openLocalFileHandler = handlerFunction
+})
+ipcRenderer.on('openLocalFile', (event, filePath) => {
+  if (openLocalFileHandler) {
+    openLocalFileHandler(filePath)
+  }
+})

@@ -191,6 +191,33 @@ async function handleSetPyTorchBackend(event, backend) {
 }
 
 let mainWindow = null
+let pendingOpenFiles = []
+
+function extractAudioFilesFromArgv(argv) {
+  const audioExts = [".ogg", ".mp3", ".wav", ".flac", ".m4a", ".aac", ".opus", ".wma"]
+  return argv
+    .slice(1)
+    .filter((arg) => !arg.startsWith("-") && audioExts.some((ext) => arg.toLowerCase().endsWith(ext)))
+    .map((arg) => path.resolve(arg))
+    .filter((resolved) => fs.existsSync(resolved))
+}
+
+function dispatchOpenFiles(filePaths) {
+  for (const filePath of filePaths) {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents && !mainWindow.webContents.isLoading()) {
+      mainWindow.webContents.send("openLocalFile", filePath)
+    } else if (!pendingOpenFiles.includes(filePath)) {
+      pendingOpenFiles.push(filePath)
+    }
+  }
+}
+
+async function handleGetPendingOpenFiles() {
+  const files = [...pendingOpenFiles]
+  pendingOpenFiles = []
+  return files
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     title: 'StemRoller',
@@ -310,7 +337,18 @@ async function main() {
   await processQueue.deleteYtCacheDir()
   await processQueue.deleteTmpFolders()
 
+  app.on('open-file', (event, filePath) => {
+    event.preventDefault()
+    if (filePath && fs.existsSync(filePath)) {
+      dispatchOpenFiles([path.resolve(filePath)])
+    }
+  })
+
   app.on('second-instance', (event, commandLine, workingDirectory, additionalData) => {
+    const cliFiles = extractAudioFilesFromArgv(commandLine)
+    if (cliFiles.length > 0) {
+      dispatchOpenFiles(cliFiles)
+    }
     if (mainWindow) {
       if (mainWindow.isMinimized()) {
         mainWindow.restore()
@@ -337,6 +375,7 @@ async function main() {
 
     createWindow()
 
+    ipcMain.handle('getPendingOpenFiles', handleGetPendingOpenFiles)
     ipcMain.handle('computeLocalFileHash', handleComputeLocalFileHash)
     ipcMain.handle('youtubeSearch', handleYouTubeSearch)
     ipcMain.handle('setProcessQueueItems', handleSetProcessQueueItems)
@@ -403,6 +442,8 @@ if (process.env.NODE_ENV !== 'dev') {
     Menu.setApplicationMenu(null)
   }
 }
+
+pendingOpenFiles.push(...extractAudioFilesFromArgv(process.argv))
 
 if (app.requestSingleInstanceLock()) {
   main()

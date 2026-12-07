@@ -61,8 +61,19 @@
       window.setProcessQueueItems(processQueueItems)
     }
   }
-  onMount(() => {
+  onMount(async () => {
     if (typeof window !== 'undefined') {
+      window.setOpenLocalFileHandler((filePath) => {
+        if (filePath) {
+          handleFileSelected(filePath)
+        }
+      })
+
+      const initialFiles = await window.getPendingOpenFiles()
+      for (const filePath of initialFiles) {
+        await handleFileSelected(filePath)
+      }
+
       window.setVideoStatusUpdateHandler('__global', 'IndexRoute', (message) => {
         if (message.status === null) {
           processQueueItems = processQueueItems.filter((item) => item.videoId !== message.videoId)
@@ -71,6 +82,9 @@
     }
   })
   onDestroy(() => {
+    if (typeof window !== 'undefined') {
+      window.setOpenLocalFileHandler(null)
+    }
     if (typeof window !== 'undefined') {
       window.setVideoStatusUpdateHandler('__global', 'IndexRoute', null)
     }
