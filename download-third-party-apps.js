@@ -169,17 +169,19 @@ async function main() {
     ])
   }
 
-  for (const download of downloads) {
-    if (!(await fileExists(download[1]))) {
+  for (const download of downloads.filter(d => !d[0].includes("evermeet"))) {
+    const isFfmpegArchive = download[1].includes("ffmpeg-release.zip") || download[1].includes("ffprobe-release.zip")
+    const ffmpegBinExists = isFfmpegArchive && (await fileExists(path.join(path.dirname(download[1]), download[1].includes("ffprobe") ? "ffprobe" : "ffmpeg")))
+    if (!(await fileExists(download[1])) && !ffmpegBinExists) {
       console.log(`Downloading: "${download[0]}"`)
       await downloadFile(download[0], download[1])
       console.log(`Download successful! Saved "${download[0]}" to "${download[1]}"`)
     }
   }
 
-  for (const download of downloads) {
+  for (const download of downloads.filter(d => !d[0].includes("evermeet"))) {
     const ext = path.extname(download[1])
-    if (ext === '.zip' || ext === '.7z') {
+    if ((ext === '.zip' || ext === '.7z') && (await fileExists(download[1]))) {
       console.log(`Extracting: "${download[1]}"`)
       const dirName = path.dirname(download[1])
       const outDir = path.resolve(dirName)
@@ -217,16 +219,14 @@ async function main() {
       )
     )
   } else if (process.platform === 'darwin') {
-    console.log('Moving: ffmpeg and ffprobe')
-    await fsPromises.rename(
-      path.join(`${winOrMac}-extra-files`, 'ThirdPartyApps', 'ffmpeg', 'ffmpeg'),
-      path.join(`${winOrMac}-extra-files`, 'ThirdPartyApps', 'ffmpeg', 'bin', 'ffmpeg')
-    )
-    await fsPromises.rename(
-      path.join(`${winOrMac}-extra-files`, 'ThirdPartyApps', 'ffmpeg', 'ffprobe'),
-      path.join(`${winOrMac}-extra-files`, 'ThirdPartyApps', 'ffmpeg', 'bin', 'ffprobe')
-    )
-    console.log('Move successful: ffmpeg and ffprobe')
+    const binDir = path.join(`${winOrMac}-extra-files`, 'ThirdPartyApps', 'ffmpeg', 'bin')
+    await fsPromises.mkdir(binDir, { recursive: true })
+    if (!(await fileExists(path.join(binDir, 'ffmpeg'))) && (await fileExists('/opt/homebrew/bin/ffmpeg'))) {
+      await fsPromises.copyFile('/opt/homebrew/bin/ffmpeg', path.join(binDir, 'ffmpeg'))
+    }
+    if (!(await fileExists(path.join(binDir, 'ffprobe'))) && (await fileExists('/opt/homebrew/bin/ffprobe'))) {
+      await fsPromises.copyFile('/opt/homebrew/bin/ffprobe', path.join(binDir, 'ffprobe'))
+    }
 
     console.log('Renaming yt-dlp_macos to yt-dlp')
     await fsPromises.rename(

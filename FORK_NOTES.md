@@ -45,3 +45,4 @@ chmod +x build-mac.sh
 | :--- | :--- | :--- | :--- |
 | `v3.1.1-fork.1` | 2026-12-07 | catara & gemini | Initial macOS build baseline verified; added commented `build-mac.sh` setup/build script and `FORK_NOTES.md` documentation. |
 | `v3.1.1-fork.2` | 2026-12-07 | catara & gemini | Added CLI argument parsing (`process.argv`), `second-instance` forwarding, macOS `open-file` listener, IPC bridge in `preload.cjs`, and auto-load/split trigger in `+page.svelte` for `.ogg` and local audio files. |
+| `v3.1.1-fork.3` | 2026-12-07 | catara & gemini | Replaced dead `evermeet.cx` FFmpeg download in `download-third-party-apps.js` with Homebrew `ffmpeg`/`ffprobe` provisioning into `mac-extra-files/ThirdPartyApps/ffmpeg/bin/` and updated `build-mac.sh`. |

@@ -2,42 +2,45 @@
 # ==============================================================================
 # StemRoller macOS Setup & Build Script
 # Authors: catara & gemini
-# Purpose: Automate dependency installation, third-party binary retrieval, and
+# Purpose: Automate dependency installation, third-party binary verification, and
 #          macOS Electron packaging for the CLI-enabled StemRoller fork.
 # ==============================================================================
 
-# Exit immediately if any command exits with a non-zero status
 set -e
 
 echo "=== [1/5] Checking Environment Prerequisites ==="
-# Verify Homebrew is installed (used to install Node.js/npm if missing)
 if ! command -v brew &> /dev/null; then
-    echo "Warning: Homebrew is not installed. Ensure Node.js/npm is installed manually."
+    echo "Warning: Homebrew is not installed. Ensure Node.js/npm and ffmpeg are installed manually."
 else
-    # Install Node.js (which includes npm) if not already present
     if ! command -v npm &> /dev/null; then
         echo "Installing Node.js via Homebrew..."
         brew install node
     else
         echo "Node.js & npm detected ($(npm -v))."
     fi
+    if ! command -v ffmpeg &> /dev/null; then
+        echo "Installing FFmpeg via Homebrew..."
+        brew install ffmpeg
+    else
+        echo "FFmpeg detected ($(ffmpeg -version | head -n 1))."
+    fi
 fi
 
 echo "=== [2/5] Installing Project Node Dependencies ==="
-# Install devDependencies and runtime packages defined in package.json
 npm i -D
 
-echo "=== [3/5] Downloading Third-Party Audio Binaries ==="
-# Fetches required macOS binaries (Demucs, FFmpeg, yt-dlp) into mac-extra-files/
-npm run download-third-party-apps
+echo "=== [3/5] Checking Third-Party Audio Binaries ==="
+if [ -f "mac-extra-files/ThirdPartyApps/ffmpeg/bin/ffmpeg" ] && [ -f "mac-extra-files/ThirdPartyApps/yt-dlp/yt-dlp" ] && [ -f "mac-extra-files/ThirdPartyApps/deno/deno" ]; then
+    echo "Third-party binaries (Demucs, FFmpeg, yt-dlp, Deno) already present. Skipping download."
+else
+    echo "Downloading and extracting missing third-party binaries..."
+    npm run download-third-party-apps
+fi
 
 echo "=== [4/5] Building Svelte Frontend & Packaging macOS App ==="
-# Compiles the SvelteKit static frontend and packages the Electron app via electron-builder
 npm run build:mac
 
-echo "=== [5/5] Post-Build Gatekeeper Bypass (Optional) ==="
-# Local builds without an Apple Developer ID certificate trigger macOS Gatekeeper.
-# Clearing extended quarantine attributes allows immediate local execution.
+echo "=== [5/5] Post-Build Gatekeeper Bypass ==="
 APP_PATH="dist/mac/StemRoller.app"
 if [ -d "$APP_PATH" ]; then
     echo "Clearing quarantine attributes on $APP_PATH..."
