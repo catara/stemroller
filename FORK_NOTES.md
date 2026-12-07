@@ -60,3 +60,5 @@ chmod +x build-mac.sh
 | `v3.1.1-fork.5` | 2026-12-07 | catara & gemini | Switched macOS `.zip` extraction in `download-third-party-apps.js` to native `ditto -xk` (fixing `extract-zip` truncation on Node 26) and added inline author comments across all modified source files. |
 
 | `v3.1.1-fork.6` | 2026-12-07 | catara & gemini | Removed unused `electron-connect` devDependency (eliminating critical lodash advisory) and applied non-breaking security overrides (`ws`, `cookie`, `tar`) in `package.json`. |
+
+| `v3.1.1-fork.6` | 2026-12-07 | catara & gemini | Removed unused `electron-connect` devDependency (eliminating critical lodash advisory) and applied non-breaking security overrides (`ws`, `cookie`, `tar`) in `package.json`. |
